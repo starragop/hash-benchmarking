@@ -1,5 +1,7 @@
 use std::{ptr::read, time::Instant};
 
+use std::hint::black_box;
+
 use md5::{Md5, Digest};
 
 const BENCHMARK_CYCLES: usize = 32;
@@ -47,7 +49,31 @@ fn get_target_strings() -> [String; TARGET_SIZES.len()] {
     })
 }
 
+fn md5_benchmark(target_string: &String) -> [u128; BENCHMARK_CYCLES] {
+    let mut hasher = Md5::new();
+    let mut results: [u128; BENCHMARK_CYCLES] = [0; BENCHMARK_CYCLES];
+
+    for iteration in 0 .. BENCHMARK_CYCLES {
+        let run_start = Instant::now();
+
+        hasher.update(black_box(target_string));
+        black_box(hasher.finalize_reset());
+
+        let run_duration = run_start.elapsed().as_nanos();
+
+        results[iteration] = run_duration;
+    }
+
+    return results;
+}
+
 fn main() {
-    let target_strings: [String; 8] = get_target_strings();
-    let mut results: [(u128, u128); BENCHMARK_CYCLES] = [(0, 0); BENCHMARK_CYCLES];
+    let target_strings: [String; TARGET_SIZES.len()] = get_target_strings();
+    let mut results: [(&String, [(u128, [u8; 16]); BENCHMARK_CYCLES]); TARGET_SIZES.len()];
+
+    for input in &target_strings {
+        // md5_benchmark(input);
+    }
+
+    
 }
