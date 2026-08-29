@@ -1,10 +1,8 @@
-use std::{ptr::read, time::Instant};
-
-use std::hint::black_box;
+use std::{ time::Instant, hint::black_box, fs::File, io::{BufWriter, Write}};
 
 use md5::{Md5, Digest};
 
-const BENCHMARK_CYCLES: usize = 32;
+const BENCHMARK_CYCLES: usize = 2usize.pow(12);
 
 const TARGET_SEED: u64 = 0x5EED_1234_ABCD_EF01;
 
@@ -13,6 +11,8 @@ const TARGET_SIZES: [usize; 8] = [0, 8, 64, 512, 4_096, 32_768, 262_144, 1_048_5
 
 const ALPHABET: &[u8; 64] =
     b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+type TestResult = [(usize, [u128; BENCHMARK_CYCLES]); TARGET_SIZES.len()];
 
 // xorshift64*
 struct Rng(u64);
@@ -67,13 +67,30 @@ fn md5_benchmark(target_string: &String) -> [u128; BENCHMARK_CYCLES] {
     return results;
 }
 
-fn main() {
-    let target_strings: [String; TARGET_SIZES.len()] = get_target_strings();
-    let mut results: [(&String, [(u128, [u8; 16]); BENCHMARK_CYCLES]); TARGET_SIZES.len()];
+fn write_results_to_csv(name: &str, results: TestResult) -> std::io::Result<()> {
+    let file = File::create(&name)?;
 
-    for input in &target_strings {
-        // md5_benchmark(input);
+    let mut out_buffer = BufWriter::new(file);
+    writeln!(out_buffer, "size_bytes,cycle,duration_ns")?;
+
+    for (_, (target_size, timings)) in results.iter().enumerate() {
+        for (cycle, duration_ns) in timings.iter().enumerate() {
+            writeln!(out_buffer, "{},{},{}", target_size, cycle, duration_ns)?;
+        }
     }
 
+    let _ = out_buffer.flush();
+    Ok(())
+}
+
+fn main() {
+    let target_strings: [String; TARGET_SIZES.len()] = get_target_strings();
+
+    let results: TestResult =
+        std::array::from_fn(|target_index| {
+            let input: &String = &target_strings[target_index];
+            (input.len(), md5_benchmark(input))
+        });
     
+    let _ = write_results_to_csv("md5.csv", results);
 }

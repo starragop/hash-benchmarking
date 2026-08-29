@@ -74,7 +74,7 @@ A run where the mean diverges substantially from the median should be discarded 
 | Hardware acceleration detection | ❌ | Detect and record which instruction set extensions the CPU exposes and the build actually uses (ex. SHA-NI, AES-NI, AVX2, AVX-512, NEON). These change results more than the choice of algorithm does, so results without them are not interpretable |
 | Warm up | ❌ | At start, the CPU will likely be at idle and will likely be at a low frequency when the program starts (or more likely change throughout the program's execution), so the program needs to get the CPU up to speed for comparable test results |
 | Statistical reporting | ❌ | Median, minimum, mean, standard deviation, p95/p99 and derived throughput per (algorithm, size) pair rather than a single average (see [Reporting](#reporting)) |
-| Results Dump | ❌ | Outputting benchmark results to a CSV file for analysis in external programs, such as Excel or Google Sheets |
+| Results Dump | ✅ | Outputting benchmark results to a CSV file for analysis in external programs, such as Excel or Google Sheets |
 | Bad data detection | ❌ | Warn when events that may invalidate benchmark results occur, such as thermal throttling |
 | Warn on debug build | ❌ | Warn when running on debug builds and not release builds |
 
@@ -84,7 +84,7 @@ A run where the mean diverges substantially from the median should be discarded 
 
 | Algorithm | Coverage | Crate | Notes |
 |:-|:-|:-|:-|
-| MD5 | ❌ | md-5 | included as a speed baseline |
+| MD5 | ✅ | md-5 | included as a speed baseline |
 | SHA-224 | ❌ | sha2 |  |
 | SHA-256 | ❌ | sha2 | Large speedup where SHA-NI is available |
 | SHA-384 | ❌ | sha2 | Truncated SHA-512, so it inherits the 64-bit core |
